@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>土地大数据处理成果展示</title>
+<style>
+:root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#193432;background:#f2f5f3;--ink:#193432;--green:#166b5b;--line:#dbe5df}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}a{color:inherit}button,select{font:inherit}button{cursor:pointer}button,select,.action{padding:.55rem .9rem;border-radius:7px;border:1px solid #acc3b8;background:white;color:var(--ink)}:focus-visible{outline:3px solid #c28026;outline-offset:3px}
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh}.side{position:sticky;top:0;height:100dvh;overflow:auto;background:#153831;color:#edf6f1;padding:2rem 1.15rem}.brand{font-size:1.25rem;font-weight:750;padding:0 .7rem}.side nav{display:grid;gap:.4rem;margin-top:2.1rem}.side a{display:block;padding:.67rem .75rem;text-decoration:none;border:1px solid transparent;border-radius:8px;color:#d6e9df}.side a:hover,.side a[aria-current]{background:#275747;color:white;border-color:#5b8374}.side a[aria-current]{font-weight:700}
+main{width:100%;max-width:1260px;margin:auto;padding:2rem clamp(1rem,4vw,3.3rem);align-self:start}.hero{background:#dcece4;border:1px solid #c9ddd0;border-radius:16px;padding:clamp(1.2rem,4vw,2.7rem);margin-bottom:1.4rem}.hero h1{line-height:1.16;font-size:clamp(1.85rem,4vw,3.1rem);margin:.4rem 0 .65rem}.hero p,.muted{color:#4a625b}.eyebrow{font-weight:750;color:#266657}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem}.card,.panel{border:1px solid var(--line);border-radius:12px;background:white;padding:1.1rem}.metric{display:block;font-size:1.85rem;font-weight:780;color:#146553}.panel{margin-top:1rem}.panel h2,.panel h3{margin-bottom:.5rem}section>h2{font-size:1.5rem;margin-bottom:.55rem}.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.action{display:inline-block;background:var(--green);color:white;text-decoration:none;margin-top:.8rem;border-color:var(--green)}.steps{list-style:none;padding:0;display:grid;gap:.75rem;counter-reset:step}.steps li{counter-increment:step;padding:.8rem 1rem;background:#f1f7f4;border-left:4px solid #57917d}.steps strong::before{content:counter(step) ". ";color:var(--green)}
+.controls{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.9rem 0}.controls button[aria-pressed=true]{background:#176554;color:white;border-color:#176554}.scroll{overflow:auto;margin-top:.8rem}table{min-width:650px;width:100%;border-collapse:collapse;text-align:left}th,td{padding:.6rem;border-bottom:1px solid var(--line)}th{background:#ebf4ef}.good{color:#12624b}.warn{color:#85450b}.chart{display:grid;gap:.65rem;margin:.8rem 0}.bar-row{display:grid;grid-template-columns:6rem minmax(1.5rem,1fr) auto;align-items:center;gap:.65rem}.bar-row meter{width:100%;height:1.1rem}.bar-value{font-variant-numeric:tabular-nums}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;padding:1rem}.side nav{display:flex;gap:.35rem;overflow:auto;margin-top:.6rem}.side nav a{white-space:nowrap}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.split{grid-template-columns:1fr}.bar-row{grid-template-columns:4rem minmax(1rem,1fr) auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">土地大数据处理</div>
+    <nav aria-label="成果目录">
+      <a href="#overview" aria-current="page">成果总览</a>
+      <a href="#workflow">处理流程</a>
+      <a href="#records">地块记录对照</a>
+      <a href="#statistics">面积统计</a>
+      <a href="#quality">质量核查</a>
+      <a href="#guide">使用说明</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="hero">
+      <div class="eyebrow">项目结题报告 · 在线成果示例</div>
+      <h1>土地数据处理与统计</h1>
+      <p>用示例地块查看地址规范化、质量核查和分类面积汇总。</p>
+    </header>
+    <noscript><p>请启用 JavaScript 以切换目录和查看统计结果。</p></noscript>
+    <section id="overview">
+      <h2>成果总览</h2>
+      <p class="muted">统计范围为全部示例区县。</p>
+      <div class="cards" id="metrics"></div>
+      <div class="split">
+        <div class="panel"><h3>整理与预处理</h3><p>查看原始地址、面积单位和处理后记录，识别重复、缺失或异常数据。</p><a class="action" href="#records">对照地块记录</a></div>
+        <div class="panel"><h3>土地利用结构与面积</h3><p>按区县查看通过质检的地块，并比较不同用途的面积和占比。</p><a class="action" href="#statistics">查看面积统计</a></div>
+      </div>
+    </section>
+    <section id="workflow" hidden>
+      <h2>处理流程</h2>
+      <div class="panel">
+        <ol class="steps">
+          <li><strong>归集地块记录</strong><p>整理地块编号、土地用途、所属区县、地址和面积字段。</p></li>
+          <li><strong>统一格式和计量单位</strong><p>将公顷转换为平方米，并识别字段完全一致的重复记录。</p></li>
+          <li><strong>规范地址与标记异常</strong><p>根据示例区划字典补全地址层级，标记缺失地址和非正面积。</p></li>
+          <li><strong>分类统计与复核</strong><p>按区县和土地用途汇总通过质检的面积，并保留待核查记录。</p></li>
+        </ol>
+      </div>
+    </section>
+    <section id="records" hidden>
+      <h2>地块记录对照</h2>
+      <div class="panel">
+        <div class="controls">
+          <label for="record-region">所属区县</label><select id="record-region" data-region></select>
+          <div role="group" aria-label="选择记录版本">
+            <button id="raw" type="button" aria-pressed="false">处理前</button>
+            <button id="clean" type="button" aria-pressed="true">处理后</button>
+          </div>
+        </div>
+        <p id="record-summary" role="status"></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="地块对照表">
+          <table>
+            <thead><tr><th scope="col">地块编号</th><th scope="col">区县</th><th scope="col">用途</th><th scope="col">地址</th><th scope="col">面积</th><th scope="col">状态</th></tr></thead>
+            <tbody id="record-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="statistics" hidden>
+      <h2>面积统计</h2>
+      <div class="panel">
+        <div class="controls"><label for="stats-region">所属区县</label><select id="stats-region" data-region></select></div>
+        <p id="stats-total" role="status"></p>
+        <div class="chart" id="stats-chart"></div>
+        <p class="muted">占比以所选区县通过质检的地块总面积为分母。</p>
+      </div>
+    </section>
+    <section id="quality" hidden>
+      <h2>质量核查</h2>
+      <div class="panel">
+        <p>重复记录在处理后移除。地址缺失或面积异常的记录保留核查标记，暂不计入面积统计。</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="质量核查明细">
+          <table><thead><tr><th scope="col">地块编号</th><th scope="col">区县</th><th scope="col">核查结果</th><th scope="col">原始信息</th></tr></thead><tbody id="issues"></tbody></table>
+        </div>
+      </div>
+    </section>
+    <section id="guide" hidden>
+      <h2>使用说明</h2>
+      <div class="panel"><h3>查看一个完整示例</h3><p>打开“地块记录对照”，选择青禾区，对比处理前后的地址和面积。再打开“面积统计”，查看该区通过质检的耕地和林地面积。</p></div>
+      <div class="panel"><h3>数据范围</h3><p>页面使用虚构地块和区划数据。地址补全依赖示例字典，面积统计用于说明处理过程，可与结题报告第 5.2 节配合查看。</p></div>
+    </section>
+  </main>
+</div>
+<script>
+"use strict";
+
+const districtNames = ["青禾区", "临川区"];
+const duplicated = ["D-002", "青禾区", "林地", "新桥路8号", 8600, "平方米"];
+const samples = [
+  ["D-001", "青禾区", "耕地", "松林路18号", 1.2, "公顷"],
+  duplicated,
+  ["D-003", "临川区", "耕地", "滨水路10号", 2, "公顷"],
+  ["D-004", "临川区", "建设用地", "星河路25号", 4500, "平方米"],
+  [...duplicated],
+  ["D-005", "青禾区", "耕地", "", 2300, "平方米"],
+  ["D-006", "临川区", "建设用地", "兴业路12号", -200, "平方米"]
+];
+const byId = id => document.getElementById(id);
+const number = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
+const regionFields = [...document.querySelectorAll("[data-region]")];
+const directory = [...document.querySelectorAll(".side nav a")];
+const panels = [...document.querySelectorAll("main section")];
+let district = "";
+let showRaw = false;
+
+function processRows(input) {
+  const seen = new Set();
+  return input.map(([id, region, use, address, area, unit]) => {
+    const key = JSON.stringify([id, region, use, address.trim(), area, unit]);
+    const squareMeters = area * (unit === "公顷" ? 10000 : 1);
+    let status = "通过";
+    if (seen.has(key)) status = "重复记录";
+    else if (!address.trim()) status = "地址缺失";
+    else if (!Number.isFinite(squareMeters) || squareMeters <= 0) status = "面积异常";
+    seen.add(key);
+    return { id, region, use, address, area, unit, squareMeters, status,
+      normalized: address.trim() ? "示例省安澜市" + region + address.trim() : "—" };
+  });
+}
+
+const rows = processRows(samples);
+const passed = row => row.status === "通过";
+const duplicate = row => row.status === "重复记录";
+const sumArea = records => records.reduce((sum, row) => sum + row.squareMeters, 0);
+
+function addRow(body, values) {
+  const row = body.insertRow();
+  values.forEach(value => { row.insertCell().textContent = value; });
+  return row;
+}
+
+function renderOverview() {
+  const valid = rows.filter(passed);
+  const metrics = [
+    ["原始记录", rows.length + " 条"],
+    ["通过质检", valid.length + " 条"],
+    ["重复及待核查", (rows.length - valid.length) + " 条"],
+    ["纳入统计面积", number.format(sumArea(valid)) + " ㎡"]
+  ];
+  byId("metrics").replaceChildren(...metrics.map(([label, value]) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const metric = document.createElement("strong");
+    metric.className = "metric";
+    metric.textContent = value;
+    card.append(label, metric);
+    return card;
+  }));
+}
+
+function renderRegion() {
+  const selected = rows.filter(row => !district || row.region === district);
+  const valid = selected.filter(passed);
+  const duplicates = selected.filter(duplicate).length;
+  const pending = selected.length - valid.length - duplicates;
+  byId("record-summary").textContent = `原始 ${selected.length} 条 · 重复 ${duplicates} 条 · 待核查 ${pending} 条 · 纳入统计 ${valid.length} 条`;
+  const body = byId("record-rows");
+  body.replaceChildren();
+  for (const row of selected) {
+    if (!showRaw && duplicate(row)) continue;
+    const rawArea = `${row.area} ${row.unit}`;
+    const cleanArea = row.squareMeters > 0 ? `${number.format(row.squareMeters)} ㎡` : "—";
+    const line = addRow(body, [row.id, row.region, row.use, showRaw ? row.address || "—" : row.normalized,
+      showRaw ? rawArea : cleanArea, showRaw ? "原始记录" : row.status]);
+    if (!showRaw) line.lastElementChild.className = passed(row) ? "good" : "warn";
+  }
+
+  const totals = new Map();
+  valid.forEach(row => totals.set(row.use, (totals.get(row.use) ?? 0) + row.squareMeters));
+  const total = sumArea(valid);
+  byId("stats-total").textContent = `${district || "全部区县"} · ${valid.length} 条有效记录 · 合计 ${number.format(total)} ㎡`;
+  const bars = [...totals].sort((a, b) => b[1] - a[1]).map(([use, area]) => {
+    const line = document.createElement("div");
+    line.className = "bar-row";
+    const meter = document.createElement("meter");
+    meter.max = total;
+    meter.value = area;
+    meter.setAttribute("aria-label", use + "面积占比");
+    const value = document.createElement("span");
+    value.className = "bar-value";
+    value.textContent = `${number.format(area)} ㎡ · ${percent.format(area / total)}`;
+    line.append(use, meter, value);
+    return line;
+  });
+  byId("stats-chart").replaceChildren(...bars);
+}
+
+for (const field of regionFields) {
+  field.add(new Option("全部区县", ""));
+  districtNames.forEach(name => field.add(new Option(name, name)));
+  field.addEventListener("change", () => {
+    district = field.value;
+    regionFields.forEach(control => { control.value = district; });
+    renderRegion();
+  });
+}
+
+for (const id of ["raw", "clean"]) {
+  byId(id).addEventListener("click", () => {
+    showRaw = id === "raw";
+    byId("raw").setAttribute("aria-pressed", String(showRaw));
+    byId("clean").setAttribute("aria-pressed", String(!showRaw));
+    renderRegion();
+  });
+}
+
+function renderDirectory() {
+  const hash = location.hash.slice(1);
+  const active = panels.some(panel => panel.id === hash) ? hash : "overview";
+  panels.forEach(panel => { panel.hidden = panel.id !== active; });
+  directory.forEach(link => {
+    if (link.hash === "#" + active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", renderDirectory);
+
+rows.filter(row => !passed(row)).forEach(row => {
+  const detail = row.status === "面积异常" ? `${row.area} ${row.unit}` :
+    row.status === "地址缺失" ? "地址为空" : "与已保留记录的各字段一致";
+  addRow(byId("issues"), [row.id, row.region, row.status, detail]);
+});
+
+renderOverview();
+renderRegion();
+renderDirectory();
+</script>
+</body>
+</html>
